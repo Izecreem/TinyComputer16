@@ -1,0 +1,37 @@
+MEMORY 64K
+    BIOS: 0x0000 - 0x00FF (256B, ROM)
+    PROG: 0x0100 - 0x0FFF (3840B, RAM) 
+    FREE: 0x1000 - 0xEFFF (57KB, RAM)
+    OS:   0xF000 - 0xFFFF (4KB, RAM)
+
+VRAM 256B (separate chip)
+    CHARS:    0x00 - 0xFE (254B display buffer)
+    WRITE_ON: 0xFF (1B control register)
+
+TC-DOS v1.0 FS (on DISK)
+    HEADER:     0x0000 - 0x000F ("NIFS" signature)
+    FILE TABLE: 0x0010 - 0x04FF (~73 files)
+    FILE DATA:  0x0500 - 0xEFFF (data area)
+    OS CODE:    0xF000 - 0xFFFF (TC-DOS kernel)
+
+INSTALLER FS (on DEVICE)
+    HEADER: 0x0000 - 0x000F
+    CODE: 0xA000 - 0xFFFE
+    VERSION: 0xFFFF
+
+PORTS:
+    OUT 0: Video char data
+    OUT 1: Video control (clear, etc.)
+    
+    OUT 2: Disk enable
+    OUT 3: Disk address  
+    OUT 4: Disk write data
+    IN  1: Disk read data
+    
+    OUT 5: Device address
+    OUT 6: Device enable
+    OUT 7: Device write data
+    IN  2: Device read data
+    
+    IN  3: Keyboard input
+    

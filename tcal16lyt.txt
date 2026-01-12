@@ -1,0 +1,42 @@
+
+registers:
+    regA
+    regB
+    regC
+    regD
+    regE
+    regF
+
+
+    regARMTH (XR)
+
+datc (data controll)
+
+    datc regA regB (move regA's data into regB)
+    datc regA 0x0000 (put regA's data in MEM 0x0000)
+    datc 0x0000 regA (put addr data in regA)
+    datc regA $regB (use regB as addr and put regA in that value)
+    datc regA #regB (use regB as addr and load that data ro regA)
+    datc !regA 0x0000 (set)
+
+out\in (i\o)
+    out regA (output pin becomes regA's value)
+    out 0x0000 (output pin becomes imm16 value)
+
+    in regA (regA's value becomes in pin value)
+
+math
+
+    add regA regB
+    cmp regA regB
+    sub regA regB
+    inc regA
+    dec regA
+
+flow
+    jz
+    jnz
+    hlt
+    jmp
+
+

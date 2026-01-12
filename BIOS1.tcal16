@@ -1,0 +1,196 @@
+//BIOS for TC163
+//Runs on the NIKO162
+//Jan, 9, 2026
+
+jmp start
+
+//======SETUP======
+
+boot_splash: //Displays on boot
+    prnt "BIOS V1.0" 
+    prnt " LOADING..."
+
+    datc !regA 0xFF //Draw
+    out 1 regA
+
+    jmp return
+
+load_supported_FS: //Load the recognised FSes as of now
+
+    //NIFS (TC_DOS v1.0)
+    datc !regA 0x4E49
+    datc !regB 0x4653
+
+    datc regA 0x1001
+    datc regB 0x1002
+
+    //INFS (installer FS)
+    datc !regA 0x494E
+    datc !regB 0x4653
+
+    datc regA 0x1010
+    datc regB 0x1011
+
+    jmp return2
+
+no_os_error: //No os found
+    datc !regA 0xCC
+    out 1 regA
+
+    datc !regA 0x00
+    out 1 regA
+
+    prnt "NO OS FOUND"
+    prnt " ATTEMPTING INSTALL"
+
+    datc !regA 0xFF
+    out 1 regA
+
+    jmp attempt_install
+
+load_os_from_disk: //Loads the OS portion of DSK into RAM
+    datc !regF 0x0000 //Disk addr
+    datc !regE 0xF000 //RAM addr
+
+    datc 0x1001 regC //NI
+    datc 0x1002 regB //FS
+
+    out 3 regF
+    in 1 regA
+
+    cmp regA regC
+    jnz disk_header_error
+
+    inc regF
+    out 3 regF
+    in 1 regA
+
+    cmp regA regB
+    jnz disk_header_error
+
+    datc !regF 0xF000
+
+    jmp loop
+
+loop:
+
+    datc !regB 0x0000
+    out 3 regF
+    in 1 regA
+
+    cmp regA regB
+    jz 0xF000
+
+    datc regA $regE
+    inc regF
+    inc regE
+
+    jmp loop
+
+attempt_install:
+
+    //step 1: check FS
+
+    datc 0x1010 regA //IN
+    datc 0x1011 regB //FS
+
+    datc !regC 0x0000 //DEVICE addr
+
+    out 5 regC
+    in 2 regE
+
+    cmp regA regE
+    jnz failed_to_install
+
+    inc regC
+
+    out 5 regC
+    in 2 regE
+
+    cmp regB regE
+    jnz failed_to_install
+
+    //step two: run the installer script from device
+
+    datc !regA 0x0FFF
+    inc regA //over the limit for RAM
+
+    datc !regB 0x0100 //RAM addr
+    datc !regC 0xA000 //DEVICE addr
+
+    jmp loop2
+
+loop2:
+    
+    out 5 regC
+    in 2 regD
+
+    datc !regF 0x0000
+
+    cmp regD regF
+    jz 0x0100
+
+    datc regD $regB
+    inc regB
+    inc regC
+
+    jmp loop2
+
+disk_header_error:
+    datc !regA 0xCC
+    out 1 regA
+
+    datc !regA 0x00
+    out 1 regA
+
+    prnt "ERROR DISK FS"
+    prnt " PLEASE RESTART"
+
+    datc !regA 0xFF
+    out 1 regA
+
+    hlt
+
+failed_to_install:
+    datc !regA 0xCC
+    out 1 regA
+
+    datc !regA 0x00
+    out 1 regA
+
+    prnt "ERROR FS NOT INFS"
+    prnt " PLEASE RESTART"
+
+    datc !regA 0xFF
+    out 1 regA
+
+    hlt
+
+//======MAIN======
+
+start:
+    jmp boot_splash
+
+return:
+    jmp load_supported_FS
+
+return2:
+    jmp load_os_from_disk
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
